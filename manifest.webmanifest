@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "옐로탱 여행 일정표 · 빈 샘플",
+  "short_name": "여행 일정표",
+  "description": "칸만 채우면 옐로탱 여행 일정표가 완성돼요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6d8",
+  "theme_color": "#ffc93c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
