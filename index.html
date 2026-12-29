@@ -126,6 +126,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--brand-strong)
 .rowed{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;align-items:start;background:var(--panel);border-radius:12px;padding:10px}
 .rowed .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rowed .ctl .sp{flex:1}
+.rowtools{display:flex;flex-wrap:wrap;gap:8px}.rowtools .btn{flex:1 1 auto}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:40px;padding-right:6px;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:#d9a400}
 .daybox{border-radius:14px;background:var(--field)}
@@ -569,8 +570,8 @@ function formHTML(){
       return `<details class="daybox" data-day="${i}" ${openDays.has(i)?'open':''}><summary><span class="tag">DAY ${i+1}</span><span>${dd?md(dd):'날짜 미정'}</span><span class="sub">${esc(d.theme)}</span></summary><div class="inner">
       <div class="two">${fld(`days.${i}.date`,'날짜',d.date,'','date')}${fld(`days.${i}.theme`,'그날 한 줄 테마',d.theme,'예: '+gD(i).theme)}</div>
       ${d.rows.map((r,j) => `<div class="rowed">${fld(`days.${i}.rows.${j}.t`,'시간',r.t,gR(i,j).t)}${fld(`days.${i}.rows.${j}.x`,'할 일',r.x,'예: '+gR(i,j).x)}
-        <div class="ctl"><label class="chk"><input type="checkbox" id="f-days-${i}-rows-${j}-u" data-p="days.${i}.rows.${j}.u" ${r.u?'checked':''}>아직 미정</label><span class="sp"></span>${mv(`days.${i}.rows`,j)}${del(`days.${i}.rows`,j)}</div></div>`).join('')}
-      <button type="button" class="btn add" data-a="add" data-l="days.${i}.rows">+ 시간 일정 추가</button>
+        <div class="ctl"><label class="chk"><input type="checkbox" id="f-days-${i}-rows-${j}-u" data-p="days.${i}.rows.${j}.u" ${r.u?'checked':''}>아직 미정</label><span class="sp"></span><button type="button" class="btn small" data-a="ins" data-l="days.${i}.rows" data-i="${j}">+ 아래에 추가</button>${mv(`days.${i}.rows`,j)}${del(`days.${i}.rows`,j)}</div></div>`).join('')}
+      <div class="rowtools"><button type="button" class="btn add" data-a="add" data-l="days.${i}.rows">+ 시간 일정 추가</button><button type="button" class="btn add" data-a="sort" data-l="days.${i}.rows">시간순으로 정렬</button></div>
       <label class="f">오늘 밤 숙소<input type="text" list="hotelList" id="f-days-${i}-hotel" data-p="days.${i}.hotel" value="${esc(d.hotel)}" placeholder="${esc(gD(i).hotel ? '예: '+gD(i).hotel : '위 숙소에서 고르거나 직접 쓰기')}"></label>
       ${area(`days.${i}.tip`,'팁 (한두 줄)',d.tip,'예: '+(gD(i).tip||'오후엔 숙소에서 쉬어요'))}
       <div class="tools">${mv('days',i)}${del('days',i,'이 날 삭제')}</div></div></details>`;
@@ -615,6 +616,21 @@ const ro = new ResizeObserver(fit); ro.observe(stage);
 /* ---------- 입력 처리 ---------- */
 function setPath(path, val){ const ks = path.split('.'); let o = S; for (let i=0;i<ks.length-1;i++) o = o[ks[i]]; o[ks[ks.length-1]] = val; }
 const getList = path => path.split('.').reduce((o,k)=>o[k], S);
+/* 시간순 정렬: 09:00 같은 시각, 또는 새벽·아침·오전·점심·오후·저녁·밤 같은 말로 순서를 잡아요.
+   시각이 없는 줄(예: 식사 후)은 바로 위 줄 뒤에 그대로 붙어 있어요. */
+const TIME_WORDS = [['종일',-1],['새벽',300],['아침',420],['오전',600],['점심',720],['오후',840],['저녁',1080],['밤',1260]];
+function timeKey(t){
+  const m = String(t||'').match(/(\d{1,2})\s*[:시]\s*(\d{2})?/);
+  if (m) { const h = +m[1], mi = +(m[2]||0); if (h < 24 && mi < 60) return h*60 + mi; }
+  const w = TIME_WORDS.find(([k]) => String(t||'').includes(k));
+  return w ? w[1] : null;
+}
+function sortRows(list){
+  let prev = -2;
+  const keyed = list.map((r,idx) => { const k = timeKey(r.t); const key = k === null ? prev : k; prev = key; return {r, key, idx}; });
+  keyed.sort((a,b) => a.key - b.key || a.idx - b.idx);
+  keyed.forEach((x,i) => list[i] = x.r);
+}
 const NEW = {
   flights: () => ({label:'',date:'',t1:'',p1:'',t2:'',p2:'',note:''}),
   hotels: () => ({name:'',area:'',nights:''}),
@@ -643,11 +659,14 @@ formEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const list = getList(b.dataset.l), i = +b.dataset.i, a = b.dataset.a, key = b.dataset.l.split('.').pop();
   if (a === 'add') { list.push(NEW[key]()); if (key === 'days') openDays.add(list.length-1); }
+  if (a === 'ins') list.splice(i+1, 0, NEW[key]());
+  if (a === 'sort') sortRows(list);
   if (a === 'del') { list.splice(i,1); if (key === 'days') openDays.clear(); }
   if (a === 'up' && i > 0) [list[i-1], list[i]] = [list[i], list[i-1]];
   if (a === 'down' && i < list.length-1) [list[i+1], list[i]] = [list[i], list[i+1]];
   save(); renderForm(); renderSheet();
   if (a === 'add') { const ins = formEl.querySelectorAll(`[data-p^="${b.dataset.l}.${list.length-1}"]`); ins[ins.length > 1 ? 1 : 0]?.focus(); }
+  if (a === 'ins') formEl.querySelector(`[data-p="${b.dataset.l}.${i+1}.t"]`)?.focus();
 });
 /* 마우스 휠로도 색 줄을 옆으로 넘겨요 (끝에 닿으면 페이지가 스크롤돼요) */
 document.getElementById('swatches').addEventListener('wheel', e => {
