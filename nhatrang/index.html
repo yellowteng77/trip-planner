@@ -968,9 +968,12 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   if (!(await waitH2C())) { status.textContent = '저장 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 "인쇄 · PDF"로 저장해 주세요.'; return; }
   try {
     await document.fonts?.ready;
-    const big = 794 * sheet.offsetHeight * 4 > 14e6 ? 1.5 : 2;
+    /* 선명하게: 최대 3배로 만들되, 긴 일정표는 세로 16000px 안에서 가장 크게. 실패할 때만 한 단계씩 낮춰요. */
+    const h = Math.max(sheet.offsetHeight, 1), w = Math.max(sheet.offsetWidth, 794);
+    const first = Math.min(3, 16000 / h, Math.sqrt(40e6 / (w * h)));
+    const tries = [first, 2, 1.5, 1].filter((v, i, a) => v <= first && a.indexOf(v) === i);
     let blob = null;
-    for (const sc of [big, 1, 0.75]) { try { blob = await shotAt(sc); break; } catch (e) { blob = null; } }
+    for (const sc of tries) { try { blob = await shotAt(sc); break; } catch (e) { blob = null; } }
     if (!blob) throw new Error('fail');
     if (downloads) {
       try { await downloads.save({ filename: fname(), data: blob }); status.textContent = '저장했어요.'; return; }
