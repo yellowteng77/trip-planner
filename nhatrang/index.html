@@ -289,7 +289,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--brand-strong)
   <img id="shotImg" alt="완성된 여행 일정표">
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="html2canvas.min.js" onerror="this.remove();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';document.head.appendChild(s)"></script>
 <script>
 {
 const KEY = 'trip-sheet-cafe-v2';
@@ -955,15 +955,23 @@ const shot = document.getElementById('shot'), shotImg = document.getElementById(
 document.getElementById('shotClose').addEventListener('click', () => { shot.classList.remove('on'); URL.revokeObjectURL(shotImg.src); });
 const fname = () => ((S.title || '여행 일정표').replace(/[\\/:*?"<>|]/g,'').trim() || '여행 일정표') + '.png';
 
+const waitH2C = async () => { for (let i = 0; i < 40 && !window.html2canvas; i++) await new Promise(r => setTimeout(r, 250)); return !!window.html2canvas; };
+const shotAt = async scale => {
+  const canvas = await html2canvas(sheet, { scale, backgroundColor:'#ffffff', useCORS:true, logging:false,
+    onclone: doc => { doc.getElementById('scaler').style.transform = 'none'; doc.getElementById('stage').style.height = 'auto'; doc.getElementById('sheet').classList.add('still'); } });
+  const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch (e) { r(null); } });
+  if (!blob) throw new Error('empty');
+  return blob;
+};
 document.getElementById('saveBtn').addEventListener('click', async () => {
-  if (!window.html2canvas) { status.textContent = '저장 기능을 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'; return; }
   status.textContent = '이미지를 만드는 중이에요…';
+  if (!(await waitH2C())) { status.textContent = '저장 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 "인쇄 · PDF"로 저장해 주세요.'; return; }
   try {
     await document.fonts?.ready;
-    const scale = 794 * sheet.offsetHeight * 4 > 14e6 ? 1.5 : 2;
-    const canvas = await html2canvas(sheet, { scale, backgroundColor:'#ffffff', useCORS:true,
-      onclone: doc => { doc.getElementById('scaler').style.transform = 'none'; doc.getElementById('stage').style.height = 'auto'; doc.getElementById('sheet').classList.add('still'); } });
-    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const big = 794 * sheet.offsetHeight * 4 > 14e6 ? 1.5 : 2;
+    let blob = null;
+    for (const sc of [big, 1, 0.75]) { try { blob = await shotAt(sc); break; } catch (e) { blob = null; } }
+    if (!blob) throw new Error('fail');
     if (downloads) {
       try { await downloads.save({ filename: fname(), data: blob }); status.textContent = '저장했어요.'; return; }
       catch (err) { if (err?.code === 'declined') { status.textContent = '저장을 취소했어요.'; return; } }
@@ -975,7 +983,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     shotImg.src = URL.createObjectURL(blob); shot.classList.add('on');
     status.textContent = '이미지를 만들었어요.';
   } catch (err) {
-    status.textContent = '이미지를 만들지 못했어요. 다시 한 번 눌러 주세요.';
+    status.textContent = '이미지를 만들지 못했어요. 다시 한 번 누르거나 "인쇄 · PDF"로 저장해 주세요.';
   }
 });
 
