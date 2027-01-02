@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2일차 문제 – 안전관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171210);--ink:light-dark(#1d1a17,#f4eee9);--mut:light-dark(#6b625b,#b5aaa2);--red:#e5452e;--redk:light-dark(#fde9e5,#3a1a14);--blu:light-dark(#1f5fd0,#7fb0ff);--bluk:light-dark(#e6efff,#15233d);--yel:#f4b93a;--line:light-dark(#e8e1da,#342b27);--card:light-dark(#fff,#211a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:28px max(5vw,16px) 64px}
+header p{margin:0 0 4px;font-weight:500;opacity:.92}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:900}
+main{max-width:720px;margin:-44px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mut);margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.tag{font-size:13px;font-weight:700;color:var(--red)}
+h2{font-size:20px;line-height:1.4;margin:4px 0 16px;font-weight:700}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{width:100%;text-align:start;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;display:flex;gap:10px;align-items:flex-start}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:14px;line-height:1}
+.opt:hover:not(:disabled){border-color:var(--mut)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--blu);background:var(--bluk);color:var(--blu);font-weight:700}
+.opt.no{border-color:var(--red);background:var(--redk);color:var(--red)}
+.exp{margin-top:16px;padding:14px;border-radius:12px;background:var(--bluk)}
+.exp.bad{background:var(--redk)}
+.exp strong{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.sec{background:transparent;color:var(--ink)}
+.score{font-size:clamp(56px,16vw,88px);font-weight:900;line-height:1;color:var(--red)}
+.score small{font-size:24px;color:var(--ink)}
+.pass{font-weight:700;font-size:18px;margin:8px 0 4px}
+.wrong{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.wrong h3{margin:0 0 10px;font-size:17px}
+.w{padding:12px 0;border-bottom:1px solid var(--line)}
+.w p{margin:2px 0}
+.w .a{color:var(--blu);font-weight:700}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<p>양식조리기능사 필기 · 2일차 안전관리</p>
+<h1>2일차 문제 – 안전관리</h1>
+</header>
+<main>
+<div class="card" id="app" aria-live="polite">문제를 불러오는 중이에요.</div>
+<p class="note">한 문제 5점, 60점 이상이면 합격 기준이에요. 같은 날 개념 정리 문서를 먼저 읽고 풀어 보세요.</p>
+</main>
+<script>
+{
+const Q=[["화재 등급", "B급 화재는 어떤 화재인가?", ["일반화재 (나무·종이)", "유류화재 (기름·알코올)", "전기화재", "금속화재"], 1, "A 일반, B 유류, C 전기, D 금속, K 주방(식용유)."], ["화재 등급", "나무·종이가 타는 A급 화재에 알맞은 소화 방법은?", ["물로 냉각한다", "마른 모래만 쓴다", "전원만 차단한다", "그냥 둔다"], 0, "A급 일반화재는 물로 식혀서 끈다. 물로 끄는 화재는 A급뿐이다."], ["화재 등급", "전기화재(C급)에 알맞은 것은?", ["물을 뿌린다", "젖은 행주로 덮는다", "이산화탄소 소화기를 쓴다", "수도 호스를 연결한다"], 2, "C급은 전기가 통하지 않는 약제(이산화탄소, 할론, 분말)로 끈다."], ["화재 등급", "물을 뿌리면 오히려 위험한 금속화재는 몇 급인가?", ["A급", "C급", "D급", "K급"], 2, "D급 금속화재에 물을 뿌리면 금속과 반응해 위험하다. 마른 모래로 덮는다."], ["화재 등급", "K급 화재는 어떤 화재인가?", ["일반화재", "전기화재", "금속화재", "주방 식용유 화재"], 3, "K급은 튀김기 등 주방에서 쓰는 식용유 화재다."], ["화재 대처", "튀김기 식용유에 불이 붙었을 때 알맞은 방법은?", ["물을 붓는다", "K급 소화기를 쓰거나 뚜껑으로 덮는다", "선풍기로 식힌다", "밀가루를 뿌린다"], 1, "식용유 화재에 물을 부으면 기름이 튀어 불이 번진다."], ["화재 대처", "마그네슘 같은 금속에 불이 붙었을 때 알맞은 방법은?", ["마른 모래로 덮는다", "물을 뿌린다", "부채질한다", "젖은 행주를 던진다"], 0, "D급 금속화재는 마른 모래로 덮어 공기를 막는다."], ["화재 대처", "전기 기기에서 불이 났을 때 가장 먼저 할 일은?", ["물을 붓는다", "창문을 연다", "전원을 차단한다", "선풍기를 켠다"], 2, "전기화재는 먼저 전원을 차단해 감전과 불이 커지는 것을 막는다."], ["칼 안전", "칼을 떨어뜨렸을 때 올바른 행동은?", ["바로 손으로 잡는다", "발로 막는다", "물러서서 떨어지게 둔다", "행주로 받는다"], 2, "떨어지는 칼은 잡지 않는다. 물러서서 떨어진 뒤에 줍는다."], ["칼 안전", "칼을 들고 이동할 때 올바른 방법은?", ["칼끝을 앞으로 향한다", "칼끝을 아래로 하고 몸 옆에 붙인다", "칼을 흔들며 걷는다", "칼날을 위로 든다"], 1, "칼끝은 아래로, 몸 옆에 붙여 들고 이동한다."], ["칼 안전", "물이 담긴 싱크대에 칼을 넣어 두면 안 되는 이유는?", ["칼이 빨리 녹슬어서", "물이 더러워져서", "칼이 무거워져서", "칼이 보이지 않아 손을 벨 수 있어서"], 3, "물속의 칼은 보이지 않아 설거지하다 손을 베기 쉽다."], ["칼 안전", "무딘 칼이 오히려 더 위험한 이유는?", ["재료에서 미끄러지기 쉬워서", "너무 가벼워서", "녹이 잘 슬어서", "소리가 커서"], 0, "무딘 칼은 힘을 더 줘야 하고 재료에서 미끄러져 다치기 쉽다."], ["도구 안전", "도마 밑에 젖은 행주를 까는 이유는?", ["도마를 소독하려고", "도마가 미끄러지지 않게 하려고", "도마를 식히려고", "행주를 말리려고"], 1, "젖은 행주가 도마를 붙잡아 미끄러지지 않게 한다."], ["전기 안전", "전기 기기 사용에 대한 설명으로 옳은 것은?", ["젖은 손으로 플러그를 뽑아도 된다", "켜 둔 채로 청소해도 된다", "젖은 손으로 만지지 않는다", "물이 닿아도 상관없다"], 2, "젖은 손으로 전기 기기나 플러그를 만지면 감전될 수 있다."], ["전기 안전", "기계를 청소하기 전에 해야 할 일은?", ["전원을 끄고 플러그를 뽑는다", "물을 먼저 뿌린다", "세게 흔들어 본다", "켜 둔 채로 닦는다"], 0, "청소 전에는 전원을 끄고 플러그를 뽑아 갑자기 움직이는 사고를 막는다."], ["가스 안전", "주방에서 가스 냄새가 날 때 올바른 행동은?", ["전등 스위치를 켜 확인한다", "라이터로 새는 곳을 찾는다", "환풍기를 켠다", "밸브를 잠그고 창문을 열어 환기한다"], 3, "전기 스위치를 켜거나 끄면 불꽃이 생길 수 있다. 밸브를 잠그고 창문을 연다."], ["작업환경", "주방 바닥에 물이나 기름을 흘렸을 때는?", ["영업이 끝나면 닦는다", "바로 닦는다", "신문지로 덮어 둔다", "그냥 조심해서 지나간다"], 1, "바닥 물기·기름은 바로 닦아 미끄럼 사고를 막는다."], ["개인 안전", "무거운 물건을 들 때 올바른 자세는?", ["허리를 굽혀 든다", "한 손으로 든다", "무릎을 굽혀 들고 허리를 편다", "뛰면서 옮긴다"], 2, "무릎을 굽혀 들고 허리를 펴야 허리 부상을 막는다."], ["응급처치", "화상을 입었을 때 가장 먼저 할 일은?", ["흐르는 찬물로 식힌다", "물집을 터뜨린다", "버터를 바른다", "뜨거운 물에 담근다"], 0, "화상은 흐르는 찬물로 먼저 식힌다. 물집은 터뜨리지 않는다."], ["작업환경", "급식시설 기준으로 조리장 조명은 최소 얼마를 유지하는가?", ["50룩스", "100룩스", "200룩스", "1,000룩스"], 2, "조리 장소, 식기세척 장소 등은 최소 200룩스를 유지한다."]];
+const L=["①","②","③","④"];
+const app=document.getElementById("app");
+let s;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=list=>({list,i:0,ans:{}});
+const save=()=>{try{localStorage.setItem("cook-q2",JSON.stringify(s))}catch(e){}};
+function draw(){
+  save();
+  if(s.i>=s.list.length)return result();
+  const n=s.list[s.i],q=Q[n],pick=s.ans[n],done=pick!==undefined;
+  const pct=Math.round(s.i/s.list.length*100);
+  app.innerHTML=`<div class="top"><span class="tag">${esc(q[0])}</span><span>${s.i+1} / ${s.list.length}</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <h2>${esc(q[1])}</h2>
+  <ol>${q[2].map((o,k)=>{let c="";if(done){if(k===q[3])c="ok";else if(k===pick)c="no"}return `<li><button class="opt ${c}" data-k="${k}" ${done?"disabled":""}><b>${k+1}</b><span>${esc(o)}</span></button></li>`}).join("")}</ol>
+  ${done?`<div class="exp ${pick===q[3]?"":"bad"}"><strong>${pick===q[3]?"정답이에요":"정답은 "+L[q[3]]+" "+esc(q[2][q[3]])}</strong>${esc(q[4])}</div>
+  <div class="row"><button class="btn" id="next">${s.i+1<s.list.length?"다음 문제":"점수 보기"}</button></div>`:""}`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{s.ans[n]=+b.dataset.k;draw();document.getElementById("next")?.focus()});
+  const nx=document.getElementById("next");
+  if(nx)nx.onclick=()=>{s.i++;draw();app.scrollIntoView({block:"start"})};
+}
+function result(){
+  const wrong=s.list.filter(n=>s.ans[n]!==Q[n][3]);
+  const right=s.list.length-wrong.length;
+  const score=Math.round(right/s.list.length*100);
+  const full=s.list.length===Q.length;
+  app.innerHTML=`<div class="top"><span class="tag">${full?"결과":"틀린 문제 다시 풀기 결과"}</span><span>${right} / ${s.list.length} 맞음</span></div>
+  <div class="score">${score}<small>점</small></div>
+  <p class="pass">${full?(score>=60?"합격선(60점)을 넘었어요.":"합격선은 60점이에요. 틀린 문제만 다시 풀어 보세요."):(wrong.length?"아직 헷갈리는 문제가 남았어요.":"틀렸던 문제를 모두 맞혔어요.")}</p>
+  <div class="row">${wrong.length?`<button class="btn" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:""}<button class="btn ${wrong.length?"sec":""}" id="again">처음부터 다시</button></div>
+  ${wrong.length?`<div class="wrong"><h3>틀린 문제 정리</h3>${wrong.map(n=>{const q=Q[n];return `<div class="w"><p><strong>${esc(q[1])}</strong></p><p class="a">정답: ${L[q[3]]} ${esc(q[2][q[3]])}</p><p>${esc(q[4])}</p></div>`}).join("")}</div>`:""}`;
+  const r=document.getElementById("retry");
+  if(r)r.onclick=()=>{s=fresh(wrong);draw()};
+  document.getElementById("again").onclick=()=>{s=fresh(Q.map((_,k)=>k));draw()};
+}
+function start(d){
+  let st=d&&d.list?d:null;
+  if(!st){try{st=JSON.parse(localStorage.getItem("cook-q2")||"null")}catch(e){}}
+  s=st&&Array.isArray(st.list)&&st.list.every(n=>Q[n])?st:fresh(Q.map((_,k)=>k));
+  draw();
+}
+start();
+}
+</script>
+</body>
+</html>

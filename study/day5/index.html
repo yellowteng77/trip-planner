@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5일차 문제 – 양식 조리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171210);--ink:light-dark(#1d1a17,#f4eee9);--mut:light-dark(#6b625b,#b5aaa2);--red:#e5452e;--redk:light-dark(#fde9e5,#3a1a14);--blu:light-dark(#1f5fd0,#7fb0ff);--bluk:light-dark(#e6efff,#15233d);--yel:#f4b93a;--line:light-dark(#e8e1da,#342b27);--card:light-dark(#fff,#211a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:28px max(5vw,16px) 64px}
+header p{margin:0 0 4px;font-weight:500;opacity:.92}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:900}
+main{max-width:720px;margin:-44px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mut);margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.tag{font-size:13px;font-weight:700;color:var(--red)}
+h2{font-size:20px;line-height:1.4;margin:4px 0 16px;font-weight:700}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{width:100%;text-align:start;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;display:flex;gap:10px;align-items:flex-start}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:14px;line-height:1}
+.opt:hover:not(:disabled){border-color:var(--mut)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--blu);background:var(--bluk);color:var(--blu);font-weight:700}
+.opt.no{border-color:var(--red);background:var(--redk);color:var(--red)}
+.exp{margin-top:16px;padding:14px;border-radius:12px;background:var(--bluk)}
+.exp.bad{background:var(--redk)}
+.exp strong{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.sec{background:transparent;color:var(--ink)}
+.score{font-size:clamp(56px,16vw,88px);font-weight:900;line-height:1;color:var(--red)}
+.score small{font-size:24px;color:var(--ink)}
+.pass{font-weight:700;font-size:18px;margin:8px 0 4px}
+.wrong{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.wrong h3{margin:0 0 10px;font-size:17px}
+.w{padding:12px 0;border-bottom:1px solid var(--line)}
+.w p{margin:2px 0}
+.w .a{color:var(--blu);font-weight:700}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<p>양식조리기능사 필기 · 5일차 양식 조리</p>
+<h1>5일차 문제 – 양식 조리</h1>
+</header>
+<main>
+<div class="card" id="app" aria-live="polite">문제를 불러오는 중이에요.</div>
+<p class="note">한 문제 5점, 60점 이상이면 합격 기준이에요. 같은 날 개념 정리 문서를 먼저 읽고 풀어 보세요.</p>
+</main>
+<script>
+{
+const Q=[["스톡", "미르포아의 기본 재료가 아닌 것은?", ["양파", "당근", "셀러리", "감자"], 3, "미르포아는 양파, 당근, 셀러리로 만든다."], ["스톡", "미르포아의 기본 비율(양파 : 당근 : 셀러리)은?", ["2 : 1 : 1", "1 : 1 : 1", "1 : 2 : 1", "3 : 1 : 1"], 0, "무게로 양파 2 : 당근 1 : 셀러리 1."], ["소스", "베샤멜 소스의 액체 재료는?", ["브라운 스톡", "우유", "토마토", "생선 스톡"], 1, "베샤멜 = 우유 + 화이트 루."], ["소스", "루를 쓰지 않고 버터와 달걀노른자로 만드는 소스는?", ["벨루테", "에스파뇰", "홀랜다이즈", "베샤멜"], 2, "홀랜다이즈는 루 없이 유화로 걸쭉하게 만든다."], ["소스", "벨루테 소스의 액체 재료는?", ["화이트 스톡 (닭·송아지·생선)", "우유", "브라운 스톡", "토마토"], 0, "벨루테 = 화이트 스톡 + 블론드 루."], ["소스", "에스파뇰 소스를 바르게 설명한 것은?", ["우유 + 화이트 루", "토마토 + 블론드 루", "버터 + 달걀노른자", "브라운 스톡 + 브라운 루"], 3, "에스파뇰 = 브라운 스톡 + 브라운 루. 조리면 데미글라스가 된다."], ["소스", "베샤멜에 치즈를 넣어 만드는 파생 소스는?", ["베아네이즈", "모네이", "데미글라스", "슈프림"], 1, "베샤멜 + 치즈 = 모네이, 홀랜다이즈 + 타라곤 등 = 베아네이즈."], ["소스", "루를 볶는 정도에 따른 순서로 옳은 것은?", ["브라운 → 블론드 → 화이트", "블론드 → 화이트 → 브라운", "화이트 → 블론드 → 브라운", "화이트 → 브라운 → 블론드"], 2, "오래 볶을수록 색이 진해진다: 화이트 → 블론드 → 브라운."], ["드레싱", "비네그레트의 기본 비율(오일 : 식초)은?", ["1 : 1", "1 : 3", "2 : 1", "3 : 1"], 3, "비네그레트는 오일 3 : 식초 1. 시간이 지나면 다시 분리된다."], ["수프", "콩소메를 아주 맑게 만들 때 쓰는 것은?", ["달걀흰자", "밀가루", "크림", "버터"], 0, "달걀흰자가 익으며 불순물을 모아 수프를 맑게 한다."], ["수프", "새우·게 같은 갑각류로 만드는 진한 수프는?", ["콩소메", "차우더", "비스크", "브로스"], 2, "갑각류 수프는 비스크다."], ["수프", "감자 등을 덩어리로 넣고 갈지 않는 진한 수프는?", ["퓨레", "차우더", "콩소메", "크림 수프"], 1, "차우더는 재료를 덩어리로 넣고 갈지 않는다."], ["조식", "뒤집지 않고 노른자를 위로 한 달걀 프라이는?", ["오버 이지", "서니사이드업", "오버 하드", "포치드"], 1, "서니사이드업은 뒤집지 않는다. 오버는 뒤집는다."], ["조식", "뒤집어서 노른자까지 완전히 익힌 달걀 프라이는?", ["서니사이드업", "오버 이지", "오버 미디엄", "오버 하드"], 3, "오버 이지 → 오버 미디엄 → 오버 하드로 갈수록 노른자가 더 익는다."], ["조식", "포치드 에그를 만들 때 물에 식초를 조금 넣는 이유는?", ["흰자가 퍼지지 않게 하려고", "노른자를 단단하게 하려고", "껍질을 잘 벗기려고", "짠맛을 내려고"], 0, "식초가 흰자를 빨리 굳혀 모양이 흩어지지 않게 한다."], ["육류", "스테이크 굽기 정도를 덜 익은 것부터 바르게 나열한 것은?", ["미디엄 → 레어 → 웰던", "레어 → 웰던 → 미디엄", "레어 → 미디엄 레어 → 미디엄 → 웰던", "웰던 → 미디엄 → 레어"], 2, "블루 → 레어 → 미디엄 레어 → 미디엄 → 미디엄 웰 → 웰던."], ["조리법", "겉을 구운 뒤 조금의 국물에 뚜껑을 덮고 오래 익히는 조리법은?", ["소테", "브레이징", "블랜칭", "딥프라이"], 1, "브레이징은 건열과 습열을 함께 쓰는 복합 조리법이다."], ["조리법", "끓는 물에 잠깐 데친 뒤 찬물에 식히는 조리법은?", ["로스팅", "스튜잉", "소테", "블랜칭"], 3, "블랜칭은 색을 살리고 효소를 없애는 데 쓴다."], ["썰기", "채소를 가늘고 길게 채 써는 것은?", ["줄리엔", "브뤼누아즈", "다이스", "콩카세"], 0, "줄리엔은 가는 채, 브뤼누아즈는 아주 작은 주사위, 콩카세는 토마토 손질."], ["파스타", "'알 덴테'의 뜻으로 옳은 것은?", ["아주 푹 익힌 상태", "덜 익어 딱딱한 상태", "씹는 맛이 살짝 남게 삶은 상태", "차갑게 식힌 상태"], 2, "알 덴테는 씹는 맛이 살짝 남게 삶은 상태다."]];
+const L=["①","②","③","④"];
+const app=document.getElementById("app");
+let s;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=list=>({list,i:0,ans:{}});
+const save=()=>{try{localStorage.setItem("cook-q5",JSON.stringify(s))}catch(e){}};
+function draw(){
+  save();
+  if(s.i>=s.list.length)return result();
+  const n=s.list[s.i],q=Q[n],pick=s.ans[n],done=pick!==undefined;
+  const pct=Math.round(s.i/s.list.length*100);
+  app.innerHTML=`<div class="top"><span class="tag">${esc(q[0])}</span><span>${s.i+1} / ${s.list.length}</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <h2>${esc(q[1])}</h2>
+  <ol>${q[2].map((o,k)=>{let c="";if(done){if(k===q[3])c="ok";else if(k===pick)c="no"}return `<li><button class="opt ${c}" data-k="${k}" ${done?"disabled":""}><b>${k+1}</b><span>${esc(o)}</span></button></li>`}).join("")}</ol>
+  ${done?`<div class="exp ${pick===q[3]?"":"bad"}"><strong>${pick===q[3]?"정답이에요":"정답은 "+L[q[3]]+" "+esc(q[2][q[3]])}</strong>${esc(q[4])}</div>
+  <div class="row"><button class="btn" id="next">${s.i+1<s.list.length?"다음 문제":"점수 보기"}</button></div>`:""}`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{s.ans[n]=+b.dataset.k;draw();document.getElementById("next")?.focus()});
+  const nx=document.getElementById("next");
+  if(nx)nx.onclick=()=>{s.i++;draw();app.scrollIntoView({block:"start"})};
+}
+function result(){
+  const wrong=s.list.filter(n=>s.ans[n]!==Q[n][3]);
+  const right=s.list.length-wrong.length;
+  const score=Math.round(right/s.list.length*100);
+  const full=s.list.length===Q.length;
+  app.innerHTML=`<div class="top"><span class="tag">${full?"결과":"틀린 문제 다시 풀기 결과"}</span><span>${right} / ${s.list.length} 맞음</span></div>
+  <div class="score">${score}<small>점</small></div>
+  <p class="pass">${full?(score>=60?"합격선(60점)을 넘었어요.":"합격선은 60점이에요. 틀린 문제만 다시 풀어 보세요."):(wrong.length?"아직 헷갈리는 문제가 남았어요.":"틀렸던 문제를 모두 맞혔어요.")}</p>
+  <div class="row">${wrong.length?`<button class="btn" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:""}<button class="btn ${wrong.length?"sec":""}" id="again">처음부터 다시</button></div>
+  ${wrong.length?`<div class="wrong"><h3>틀린 문제 정리</h3>${wrong.map(n=>{const q=Q[n];return `<div class="w"><p><strong>${esc(q[1])}</strong></p><p class="a">정답: ${L[q[3]]} ${esc(q[2][q[3]])}</p><p>${esc(q[4])}</p></div>`}).join("")}</div>`:""}`;
+  const r=document.getElementById("retry");
+  if(r)r.onclick=()=>{s=fresh(wrong);draw()};
+  document.getElementById("again").onclick=()=>{s=fresh(Q.map((_,k)=>k));draw()};
+}
+function start(d){
+  let st=d&&d.list?d:null;
+  if(!st){try{st=JSON.parse(localStorage.getItem("cook-q5")||"null")}catch(e){}}
+  s=st&&Array.isArray(st.list)&&st.list.every(n=>Q[n])?st:fresh(Q.map((_,k)=>k));
+  draw();
+}
+start();
+}
+</script>
+</body>
+</html>
